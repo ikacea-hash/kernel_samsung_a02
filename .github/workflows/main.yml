@@ -56,7 +56,7 @@ jobs:
           export DATE_STR=${{ steps.props.outputs.date }}
           
           # Packing file asli, bukan angin
-          zip -j9 ${DEVICE_NAME}-${DATE_STR}.zip zImage-dtb
+          zip -r9 ${DEVICE_NAME}-${DATE_STR}.zip zImage zImage-dtb
           
           cp ${DEVICE_NAME}-${DATE_STR}.zip ${{ github.workspace }}/
 
