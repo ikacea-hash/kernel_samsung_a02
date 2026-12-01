@@ -45,6 +45,10 @@ jobs:
           grep -n "implicit-function" Makefile arch/arm/Makefile || echo "limpo"
           echo "CONFIG_PSTORE=y" >> arch/arm/configs/crdroid_a02_defconfig
           echo "CONFIG_PSTORE_RAM=y" >> arch/arm/configs/crdroid_a02_defconfig
+          H=drivers/misc/mediatek/base/power/cpufreq_v2/src/mach/mt6739/mtk_cpufreq_opp_table.h
+          F=(1807000 1703000 1599000 1500000 1452000 1428000)
+          for s in FY SB FY2; do for i in 0 1 2 3 4 5; do sed -i -E "s/(CPU_DVFS_FREQ${i}_LL_${s}[[:space:]]+)[0-9]+/\1 ${F[$i]}/" $H; done; done
+          grep -n "FREQ[0-6]_LL_FY " $H
           
       - name: Start Building Kernel
         run: |
