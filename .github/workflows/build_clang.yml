@@ -37,6 +37,7 @@ jobs:
           sed -i 's/-mapcs//g; s/-mno-sched-prolog//g' arch/arm/Makefile
           grep -n "mapcs\|sched-prolog" arch/arm/Makefile || echo "patch ok"
           sed -i '2715s/return -EFAULT;/return;/' drivers/char/rpmb/rpmb-mtk.c && sed -n '2715p' drivers/char/rpmb/rpmb-mtk.c
+          grep -n "uptime_s\|flight_tmp" block/genhd.c
           
       - name: Start Building Kernel
         run: |
@@ -49,7 +50,7 @@ jobs:
           export CCX="clang --target=arm-linux-gnueabi --gcc-toolchain=${{ github.workspace }}/toolchain/gcc-arm -Wno-error -Wno-incompatible-pointer-types -Wno-typedef-redefinition -Wno-return-type -Wno-implicit-function-declaration -Wno-int-conversion -Wno-format -Wno-shift-count-overflow -Wno-unused-command-line-argument"
           make ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- a02_defconfig
           set -o pipefail
-          make -j$(nproc --all) ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- KCFLAGS="-Wno-error" zImage-dtb 2>&1 | tee build.log || { tail -n 40 build.log; exit 1; }
+          make -j$(nproc --all) ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- KCFLAGS="-Wno-error" zImage-dtb 2>&1 | tee build.log || { grep -n "error:" build.log | head -30; exit 1;  }
           
       - name: Set Properties    
         id: props
