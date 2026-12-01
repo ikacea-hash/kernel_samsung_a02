@@ -22,7 +22,7 @@ jobs:
       - name: Setup Build Environment       
         run: |
           sudo apt update
-          sudo apt install -y build-essential bc libssl-dev libfl-dev curl git wget zip ccache libarchive-tools
+          sudo apt install -y build-essential bc libssl-dev libfl-dev curl git wget zip ccache libarchive-tools flex bison libelf-dev binutils-arm-linux-gnueabi
           
       - name: Download Toolchain (Clang 11.0.1 r383902 + GCC)
         run: |
@@ -46,9 +46,9 @@ jobs:
           export KBUILD_BUILD_USER="${{ github.actor }}"
           export KBUILD_BUILD_HOST="${{ github.event.inputs.DEVICE_NAME }}"
           export CCX="clang --target=arm-linux-gnueabi --gcc-toolchain=${{ github.workspace }}/toolchain/gcc-arm"
-          make ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-androideabi- a02_defconfig
+          make ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- a02_defconfig
           set -o pipefail
-          make -j$(nproc --all) ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-androideabi- zImage-dtb 2>&1 | tee build.log || { tail -n 40 build.log; exit 1; }
+          make -j$(nproc --all) ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- zImage-dtb 2>&1 | tee build.log || { tail -n 40 build.log; exit 1; }
       
       - name: Set Properties    
         id: props
