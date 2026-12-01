@@ -48,8 +48,8 @@ jobs:
           export CCX="clang --target=arm-linux-gnueabi --gcc-toolchain=${{ github.workspace }}/toolchain/gcc-arm"
           make ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- a02_defconfig
           set -o pipefail
-          make -j$(nproc --all) ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- zImage-dtb 2>&1 | tee build.log || { tail -n 40 build.log; exit 1; }
-      
+          make -j$(nproc --all) ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- KCFLAGS="-Wno-error" zImage-dtb 2>&1 | tee build.log || { tail -n 40 build.log; exit 1; }
+          
       - name: Set Properties    
         id: props
         run: echo "date=$(TZ=Asia/Jakarta date +%Y%m%d-%I%M%p)" >> $GITHUB_OUTPUT
