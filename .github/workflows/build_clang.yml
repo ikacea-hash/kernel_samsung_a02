@@ -24,15 +24,14 @@ jobs:
           sudo apt update
           sudo apt install -y build-essential bc libssl-dev libfl-dev curl git wget zip ccache libarchive-tools
           
-          - name: Download Toolchain (AOSP GCC 4.9)
       - name: Download Toolchain (Clang 11.0.1 r383902 + GCC)
         run: |
           mkdir -p toolchain/clang toolchain/gcc-arm toolchain/gcc-aarch64
-          curl -L https://googlesource.com -o clang.tar.gz
+          curl -L https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android11-release/clang-r383902.tar.gz -o clang.tar.gz
           tar -xzf clang.tar.gz -C toolchain/clang
-          git clone --depth 1 https://github.com toolchain/gcc-arm
-          git clone --depth 1 https://github.com toolchain/gcc-aarch64
-
+          git clone --depth 1 https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9 toolchain/gcc-arm
+          git clone --depth 1 https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9 toolchain/gcc-aarch64
+      
       - name: Start Building Kernel
         run: |
           CLANG_PATH="${{ github.workspace }}/toolchain/clang/bin"
