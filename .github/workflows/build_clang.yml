@@ -45,6 +45,7 @@ jobs:
           export PATH="$CLANG_PATH:$GCC64_PATH:$GCC32_PATH:$PATH"
           export KBUILD_BUILD_USER="${{ github.actor }}"
           export KBUILD_BUILD_HOST="${{ github.event.inputs.DEVICE_NAME }}"
+          export OPTS="ARCH=arm O=out CC=clang CLANG_TRIPLE=arm-linux-gnueabi- CROSS_COMPILE=arm-linux-androideabi- CROSS_COMPILE_ARM32=arm-linux-androideabi-"
           make $OPTS a02_defconfig
           set -o pipefail
           make -j$(nproc --all) $OPTS zImage-dtb 2>&1 | tee build.log || { tail -n 40 build.log; exit 1; }
