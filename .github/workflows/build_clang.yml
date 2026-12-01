@@ -61,7 +61,7 @@ jobs:
           export CCX="clang --target=arm-linux-gnueabi --gcc-toolchain=${{ github.workspace }}/toolchain/gcc-arm -Wno-error -Wno-incompatible-pointer-types -Wno-typedef-redefinition -Wno-return-type -Wno-implicit-function-declaration -Wno-int-conversion -Wno-format -Wno-shift-count-overflow -Wno-unused-command-line-argument"
           make ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- crdroid_a02_defconfig
           set -o pipefail
-          make -j$(nproc --all) ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- KCFLAGS="-Wno-error" zImage-dtb 2>&1 | tee build.log || { grep -n "error:" build.log | head -30; exit 1;  }
+          make -j$(nproc --all) ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- KCFLAGS="-Wno-error" zImage-dtb 2>&1 | tee build.log || { grep -n " error: " build.log | grep -v "Wno-error" | tail -20; exit 1; }
           
       - name: Set Properties    
         id: props
