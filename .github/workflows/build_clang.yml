@@ -43,6 +43,8 @@ jobs:
           sed -n '1519p;1521p' block/genhd.c
           sed -i 's/^\([[:space:]]*\)-implicit-function-declaration/\1-Wno-implicit-function-declaration/' Makefile
           grep -n "implicit-function" Makefile arch/arm/Makefile || echo "limpo"
+          echo "CONFIG_PSTORE=y" >> arch/arm/configs/crdroid_a02_defconfig
+          echo "CONFIG_PSTORE_RAM=y" >> arch/arm/configs/crdroid_a02_defconfig
           
       - name: Start Building Kernel
         run: |
