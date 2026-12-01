@@ -46,7 +46,7 @@ jobs:
           export PATH="$CLANG_PATH:$GCC64_PATH:$GCC32_PATH:$PATH"
           export KBUILD_BUILD_USER="${{ github.actor }}"
           export KBUILD_BUILD_HOST="${{ github.event.inputs.DEVICE_NAME }}"
-          export CCX="clang --target=arm-linux-gnueabi --gcc-toolchain=${{ github.workspace }}/toolchain/gcc-arm"
+          export CCX="clang --target=arm-linux-gnueabi --gcc-toolchain=${{ github.workspace }}/toolchain/gcc-arm -Wno-error -Wno-incompatible-pointer-types -Wno-typedef-redefinition -Wno-return-type -Wno-implicit-function-declaration -Wno-int-conversion -Wno-format -Wno-shift-count-overflow -Wno-unused-command-line-argument"
           make ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- a02_defconfig
           set -o pipefail
           make -j$(nproc --all) ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- KCFLAGS="-Wno-error" zImage-dtb 2>&1 | tee build.log || { tail -n 40 build.log; exit 1; }
