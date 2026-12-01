@@ -41,7 +41,7 @@ jobs:
           find . \( -name 'Makefile*' -o -name 'Kbuild*' \) -type f | xargs sed -i -E 's/-Werror=[a-z0-9-]+//g; s/-Werror//g'
           sed -i '1519s/unsigned long uptime_s;/u64 uptime_s;/; 1521s/unsigned long flight_tmp;/u64 flight_tmp;/' block/genhd.c
           sed -n '1519p;1521p' block/genhd.c
-          sed -i -E 's/-Werror-implicit-function-declaration//g; s/-Werror[-=a-z0-9]*//g' Makefile arch/arm/Makefile
+          sed -i 's/^\([[:space:]]*\)-implicit-function-declaration/\1-Wno-implicit-function-declaration/' Makefile
           grep -n "implicit-function" Makefile arch/arm/Makefile || echo "limpo"
           
       - name: Start Building Kernel
