@@ -64,7 +64,6 @@ jobs:
          export KBUILD_BUILD_HOST="$(git event.inputs.DEVICE_NAME)"
 
          CCX="clang --target=arm-linux-gnueabi --gcc-toolchain=${GITHUB_WORKSPACE}/toolchain/gcc-arm -Wno-error -Wno-incompatible-pointer-types -Wno-typedef-redefinition -Wno-return-type -Wno-implicit-function-declaration -Wno-int-conversion -Wno-format -Wno-unused-command-line-argument"
-
          set -o pipefail
 
          make ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- crdroid_a02_defconfig
@@ -75,8 +74,8 @@ jobs:
          if [ $MAKE_EXIT -ne 0 ]; then
          echo "===== ERROS REAIS ====="
          grep -nE 'error:' build.log | grep -vE 'Wno-error|warning:' | tail -20
-         echo "===== ULTIMAS 60 LINHAS ANTES DO ABORT ====="
-         tail -60 build.log
+         echo "===== FIM DO LOG (ULTIMAS 20 LINHAS DE CODIGO) ====="
+         grep -vE 'unknown warning option|Woption|Wno-' build.log | tail -20
          exit 1
          fi
           
