@@ -32,6 +32,11 @@ jobs:
           git clone --depth 1 https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9 toolchain/gcc-arm
           git clone --depth 1 https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9 toolchain/gcc-aarch64
       
+      - name: Patch Makefile for Clang         
+        run: |
+          sed -i 's/-mapcs//g; s/-mno-sched-prolog//g' arch/arm/Makefile
+          grep -n "mapcs\|sched-prolog" arch/arm/Makefile || echo "patch ok"
+          
       - name: Start Building Kernel
         run: |
           CLANG_PATH="${{ github.workspace }}/toolchain/clang/bin"
@@ -40,12 +45,11 @@ jobs:
           export PATH="$CLANG_PATH:$GCC64_PATH:$GCC32_PATH:$PATH"
           export KBUILD_BUILD_USER="${{ github.actor }}"
           export KBUILD_BUILD_HOST="${{ github.event.inputs.DEVICE_NAME }}"
-          export OPTS="ARCH=arm O=out CC=clang CLANG_TRIPLE=arm-linux-gnueabi- CROSS_COMPILE=arm-linux-androideabi- CROSS_COMPILE_ARM32=arm-linux-androideabi-"
           make $OPTS a02_defconfig
-          make -j$(nproc --all) $OPTS zImage-dtb 2>&1 | tee build.log
-
-
-      - name: Set Properties
+          set -o pipefail
+          make -j$(nproc --all) $OPTS zImage-dtb 2>&1 | tee build.log || { tail -n 40 build.log; exit 1; }
+      
+      - name: Set Properties    
         id: props
         run: echo "date=$(TZ=Asia/Jakarta date +%Y%m%d-%I%M%p)" >> $GITHUB_OUTPUT
 
