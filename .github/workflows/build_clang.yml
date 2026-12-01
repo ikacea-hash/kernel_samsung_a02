@@ -38,9 +38,9 @@ jobs:
           grep -n "mapcs\|sched-prolog" arch/arm/Makefile || echo "patch ok"
           sed -i '2715s/return -EFAULT;/return;/' drivers/char/rpmb/rpmb-mtk.c && sed -n '2715p' drivers/char/rpmb/rpmb-mtk.c
           grep -n "uptime_s\|flight_tmp" block/genhd.c
-          find . -name 'Makefile*' -o -name 'Kbuild*' | xargs sed -i 's/-Werror=[a-z-]*//g; s/-Werror\b//g'
-          sed -i 's/^KBUILD_CFLAGS   := /KBUILD_CFLAGS   := -Wno-error /' Makefile
-          grep -n "Werror" Makefile arch/arm/Makefile | head
+          find . \( -name 'Makefile*' -o -name 'Kbuild*' \) -type f | xargs sed -i -E 's/-Werror=[a-z0-9-]+//g; s/-Werror//g'
+          sed -i '1519s/unsigned long uptime_s;/u64 uptime_s;/; 1521s/unsigned long flight_tmp;/u64 flight_tmp;/' block/genhd.c
+          sed -n '1519p;1521p' block/genhd.c
           
       - name: Start Building Kernel
         run: |
