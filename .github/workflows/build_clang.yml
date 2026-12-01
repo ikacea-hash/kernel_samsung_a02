@@ -36,6 +36,7 @@ jobs:
         run: |
           sed -i 's/-mapcs//g; s/-mno-sched-prolog//g' arch/arm/Makefile
           grep -n "mapcs\|sched-prolog" arch/arm/Makefile || echo "patch ok"
+          sed -i '2715s/return -EFAULT;/return;/' drivers/char/rpmb/rpmb-mtk.c && sed -n '2715p' drivers/char/rpmb/rpmb-mtk.c
           
       - name: Start Building Kernel
         run: |
