@@ -68,7 +68,7 @@ jobs:
 
          make ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- crdroid_a02_defconfig
 
-         make -j$(nproc --all) ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- KCFLAGS="-Wno-error" zImage-dtb 2>&1 | tee build.log
+         make ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- KCFLAGS="-Wno-error" zImage-dtb 2>&1 | tee build.log
 
          MAKE_EXIT=${PIPESTATUS[0]}
          if [ $MAKE_EXIT -ne 0 ]; then
