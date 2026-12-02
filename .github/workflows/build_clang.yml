@@ -52,8 +52,7 @@ jobs:
           G=drivers/misc/mediatek/base/power/mt6739/mtk_gpufreq.c
           sed -i -E 's/(GPU_DVFS_FREQ0_6739TW[[:space:]]+)\(570000\)/\1(650000)/; s/(GPU_DVFS_FREQ1_6739TW[[:space:]]+)\(650000\)/\1(570000)/; s/(GPU_DVFS_VOLT0_6739TW[[:space:]]+)\(115000\)/\1(117500)/; s/(GPU_DVFS_VOLT1_6739TW[[:space:]]+)\(117500\)/\1(115000)/' $G
           grep -n "GPU_DVFS_FREQ[0-3]_6739TW\|GPU_DVFS_VOLT[0-3]_6739TW" $G
-          # Corrige Makefile ausente no MediaTek
-          touch drivers/misc/mediatek/debug_latch/lastbus/at6739/Makefile
+          sed -i 's/obj-.*lastbus.*/# &/' drivers/misc/mediatek/debug_latch/Makefile
           
       - name: Start Building Kernel
         run: |
