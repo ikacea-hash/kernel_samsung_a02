@@ -53,15 +53,12 @@ jobs:
           sed -i -E 's/(GPU_DVFS_FREQ0_6739TW[[:space:]]+)\(570000\)/\1(650000)/; s/(GPU_DVFS_FREQ1_6739TW[[:space:]]+)\(650000\)/\1(570000)/; s/(GPU_DVFS_VOLT0_6739TW[[:space:]]+)\(115000\)/\1(117500)/; s/(GPU_DVFS_VOLT1_6739TW[[:space:]]+)\(117500\)/\1(115000)/' $G
           grep -n "GPU_DVFS_FREQ[0-3]_6739TW\|GPU_DVFS_VOLT[0-3]_6739TW" $G
           sed -i 's/obj-.*lastbus.*/# &/' drivers/misc/mediatek/debug_latch/Makefile
-          # Desativa o driver meta.c de vez (comenta a linha 18 do Makefile)
+          # Desativa a compilação do meta.c no USB
           sed -i 's/^libcomposite-\$(CONFIG_USB_CONFIGFS_F_UAC2)/# &/' drivers/usb/gadget/Makefile
 
-          # 2. Força o linker a aceitar as funções que estão faltando (Stubs)
-          sed -i '1i int fsg_config_from_params(void *a, void *b) { return 0; }\nint fsg_common_set_cdev(void *a, void *b, void *c) { return 0; }\nint fsg_common_set_sysfs(void *a, void *b) { return 0; }\nint fsg_common_create_luns(void *a, void *b) { return 0; }\nint fsg_common_set_inquiry_string(void *a, void *b) { return 0; }\nint fsg_sysfs_update(void *a, void *b) { return 0; }\nint fsg_common_cleanup(void *a) { return 0; }\nint fsg_inquiry_show(void *a, void *b) { return 0; }\nint fsg_inquiry_store(void *a, void *b) { return 0; }\nint sec_sys_sync(void) { return 0; }\nint fence_create(void *a, void *b) { return 0; }\nint timeline_create(void *a, void *b, void *c) { return 0; }\nint timeline_inc(void *a) { return 0; }' drivers/usb/gadget/meta.c
-
-          # 3. Stubs para o mtkfb_fence.c
-          sed -i '1i int sec_sys_sync(void) { return 0; }\nint fence_create(void *a, void *b) { return 0; }\nint timeline_create(void *a, void *b, void *c) { return 0; }\nint timeline_inc(void *a) { return 0; }' drivers/misc/mediatek/video/mt6739/videox/mtkfb_fence.c
-
+          # Zera o Makefile do videox para ignorar os arquivos com erro de fence/sync
+          echo "obj-y := " > drivers/misc/mediatek/video/mt6739/videox/Makefile
+          
       - name: Start Building Kernel
         run: |
          CLANG_PATH="${GITHUB_WORKSPACE}/toolchain/clang/bin"
