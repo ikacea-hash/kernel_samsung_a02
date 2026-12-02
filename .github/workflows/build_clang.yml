@@ -65,15 +65,15 @@ jobs:
          GCC32_PATH="${GITHUB_WORKSPACE}/toolchain/gcc-arm/bin"
          export PATH="$CLANG_PATH:$GCC64_PATH:$GCC32_PATH:$PATH"
 
-         export KBUILD_BUILD_USER="$(git author)"
-         export KBUILD_BUILD_HOST="$(git event.inputs.DEVICE_NAME)"
-
+         export KBUILD_BUILD_USER="builder"
+         export KBUILD_BUILD_HOST="github-actions"
+         
          CCX="clang --target=arm-linux-gnueabi --gcc-toolchain=${GITHUB_WORKSPACE}/toolchain/gcc-arm -Wno-error -Wno-incompatible-pointer-types -Wno-typedef-redefinition -Wno-return-type -Wno-implicit-function-declaration -Wno-int-conversion -Wno-format -Wno-unused-command-line-argument"
-         set -o pipefail
+         
 
          make ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- crdroid_a02_defconfig
 
-         make ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- KCFLAGS="-Wno-error" zImage-dtb 2>&1 | tee build.log
+         make -j$(nproc --all) ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- KCFLAGS="-Wno-error" zImage-dtb 2>&1 | tee build.log
 
          MAKE_EXIT=${PIPESTATUS[0]}
          if [ $MAKE_EXIT -ne 0 ]; then
