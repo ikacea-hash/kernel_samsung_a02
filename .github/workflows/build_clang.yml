@@ -59,6 +59,7 @@ jobs:
           # Desativa os drivers problemáticos no defconfig
           echo "# CONFIG_USB_CONFIGFS_MASS_STORAGE is not set" >> arch/arm/configs/crdroid_a02_defconfig
           echo "# CONFIG_MTK_FB is not set" >> arch/arm/configs/crdroid_a02_defconfig
+          echo "# CONFIG_MTK_GPU_SUPPORT is not set" >> arch/arm/configs/crdroid_a02_defconfig
           
       - name: Start Building Kernel
         run: |
