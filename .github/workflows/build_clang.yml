@@ -59,7 +59,7 @@ jobs:
           sed -i 's/mtkfb_fence.o//' drivers/misc/mediatek/video/mt6739/videox/Makefile
 
           # Injeta a função sec_sys_sync vazia no topo do fs/sync.c
-          sed -i '1i void sec_sys_sync(void) { return; }' fs/sync.c
+          sed -i '1i int sec_sys_sync(void) { return 0; }' fs/sync.c
           
       - name: Start Building Kernel
         run: |
