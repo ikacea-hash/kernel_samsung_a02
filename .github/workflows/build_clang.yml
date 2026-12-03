@@ -54,9 +54,7 @@ jobs:
           grep -n "GPU_DVFS_FREQ[0-3]_6739TW\|GPU_DVFS_VOLT[0-3]_6739TW" $G
           sed -i 's/obj-.*lastbus.*/# &/' drivers/misc/mediatek/debug_latch/Makefile
           # Desativa drivers problemáticos direto no .config do kernel
-          echo "# CONFIG_USB_CONFIGFS_MASS_STORAGE is not set" >> arch/arm/configs/crdroid_a02_defconfig
-          echo "# CONFIG_MTK_FB is not set" >> arch/arm/configs/crdroid_a02_defconfig
-          echo "# CONFIG_MTK_VIDEO is not set" >> arch/arm/configs/crdroid_a02_defconfig
+          echo "# CONFIG_USB_CONFIGFS_MASS_STORAGE is not set" >> arch/arm/configs/crdroid_a02_defconfi
           
       - name: Start Building Kernel
         run: |
