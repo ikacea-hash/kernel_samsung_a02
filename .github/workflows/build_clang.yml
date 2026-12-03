@@ -58,8 +58,8 @@ jobs:
           # Impede a compilação do mtkfb_fence.c mas mantém o resto da pasta videox compilando
           sed -i 's/mtkfb_fence.o//' drivers/misc/mediatek/video/mt6739/videox/Makefile
 
-          # Remove a chamada da função sec_sys_sync do arquivo fs/sync.c (se existir)
-          sed -i 's/sec_sys_sync();//' fs/sync.c 2>/dev/null || true
+          # Injeta a função sec_sys_sync vazia no topo do fs/sync.c
+          sed -i '1i void sec_sys_sync(void) { return; }' fs/sync.c
           
       - name: Start Building Kernel
         run: |
