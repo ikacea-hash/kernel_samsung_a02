@@ -62,29 +62,20 @@ jobs:
           
       - name: Start Building Kernel
         run: |
-         CLANG_PATH="${GITHUB_WORKSPACE}/toolchain/clang/bin"
-         GCC64_PATH="${GITHUB_WORKSPACE}/toolchain/gcc-aarch64/bin"
-         GCC32_PATH="${GITHUB_WORKSPACE}/toolchain/gcc-arm/bin"
-         export PATH="$CLANG_PATH:$GCC64_PATH:$GCC32_PATH:$PATH"
+                  CLANG_PATH="${GITHUB_WORKSPACE}/toolchain/clang/bin"
+                  GCC64_PATH="${GITHUB_WORKSPACE}/toolchain/gcc-aarch64/bin"
+                  GCC32_PATH="${GITHUB_WORKSPACE}/toolchain/gcc-arm/bin"
+                  export PATH="$CLANG_PATH:$GCC64_PATH:$GCC32_PATH:$PATH"
 
-         export KBUILD_BUILD_USER="builder"
-         export KBUILD_BUILD_HOST="github-actions"
-         
-         CCX="clang --target=arm-linux-gnueabi --gcc-toolchain=${GITHUB_WORKSPACE}/toolchain/gcc-arm -Wno-error -Wno-incompatible-pointer-types -Wno-typedef-redefinition -Wno-return-type -Wno-implicit-function-declaration -Wno-int-conversion -Wno-format -Wno-unused-command-line-argument"
-         
+                  export KBUILD_BUILD_USER="builder"
+                  export KBUILD_BUILD_HOST="github-actions"
 
-         make ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- crdroid_a02_defconfig
+                  CCX="clang --target=arm-linux-gnueabi --gcc-toolchain=${GITHUB_WORKSPACE}/toolchain/gcc-arm -Wno-error -Wno-incompatible-pointer-types -Wno-typedef-redefinition -Wno-return-type -Wno-implicit-function-declaration -Wno-int-conversion -Wno-format -Wno-unused-command-line-argument"
 
-         make -j$(nproc --all) ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- KCFLAGS="-Wno-error" zImage-dtb 2>&1 | tee build.log
+                  make ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- crdroid_a02_defconfig
 
-         if [ $MAKE_EXIT -ne 0 ]; then
-         echo "===== ERROS REAIS ====="
-         grep -nE 'error:' build.log | grep -vE 'Wno-error|warning:' | tail -20
-         echo "===== ULTIMAS 100 LINHAS DO LOG ====="
-         tail -100 build.log
-         exit 1
-         fi
-          
+                  make -j$(nproc --all) ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- KCFLAGS="-Wno-error" zImage-dtb 2>&1 | tee build.log || { echo "===== ERROS REAIS ====="; grep -nE 'error:' build.log | grep -vE 'Wno-error|warning:' | tail -20; echo "===== ULTIMAS 100 LINHAS DO LOG ====="; tail -100 build.log; exit 1; }
+                  
       - name: Set Properties    
         id: props
         run: echo "date=$(TZ=Asia/Jakarta date +%Y%m%d-%I%M%p)" >> $GITHUB_OUTPUT
