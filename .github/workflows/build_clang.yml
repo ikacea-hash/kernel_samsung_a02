@@ -54,7 +54,11 @@ jobs:
           grep -n "GPU_DVFS_FREQ[0-3]_6739TW\|GPU_DVFS_VOLT[0-3]_6739TW" $G
           sed -i 's/obj-.*lastbus.*/# &/' drivers/misc/mediatek/debug_latch/Makefile
           # Remove os arquivos problemáticos do MediaTek
-          rm -f drivers/usb/gadget/meta.c drivers/misc/mediatek/video/mt6739/videox/mtkfb_fence.c
+          # Cria um Makefile "dummy" para a pasta videox (evita erro de built-in.o)
+          echo "obj-y += dummy.o" > drivers/misc/mediatek/video/mt6739/videox/Makefile
+          touch drivers/misc/mediatek/video/mt6739/videox/dummy.c
+          # Substitui o meta.c por uma versão vazia (evita undefined reference)
+          echo "" > drivers/usb/gadget/meta.c
           
       - name: Start Building Kernel
         run: |
