@@ -53,8 +53,8 @@ jobs:
           sed -i -E 's/(GPU_DVFS_FREQ0_6739TW[[:space:]]+)\(570000\)/\1(650000)/; s/(GPU_DVFS_FREQ1_6739TW[[:space:]]+)\(650000\)/\1(570000)/; s/(GPU_DVFS_VOLT0_6739TW[[:space:]]+)\(115000\)/\1(117500)/; s/(GPU_DVFS_VOLT1_6739TW[[:space:]]+)\(117500\)/\1(115000)/' $G
           grep -n "GPU_DVFS_FREQ[0-3]_6739TW\|GPU_DVFS_VOLT[0-3]_6739TW" $G
           sed -i 's/obj-.*lastbus.*/# &/' drivers/misc/mediatek/debug_latch/Makefile
-          # Desativa drivers problemáticos direto no .config do kernel
-          echo "# CONFIG_USB_CONFIGFS_MASS_STORAGE is not set" >> arch/arm/configs/crdroid_a02_defconfi
+          # Remove os arquivos problemáticos do MediaTek
+          rm -f drivers/usb/gadget/meta.c drivers/misc/mediatek/video/mt6739/videox/mtkfb_fence.c
           
       - name: Start Building Kernel
         run: |
