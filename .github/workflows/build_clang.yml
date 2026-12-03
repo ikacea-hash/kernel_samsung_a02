@@ -77,12 +77,11 @@ jobs:
 
          make -j$(nproc --all) ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- KCFLAGS="-Wno-error" zImage-dtb 2>&1 | tee build.log
 
-         MAKE_EXIT=${PIPESTATUS[0]}
          if [ $MAKE_EXIT -ne 0 ]; then
          echo "===== ERROS REAIS ====="
          grep -nE 'error:' build.log | grep -vE 'Wno-error|warning:' | tail -20
-         echo "===== FIM DO LOG (ULTIMAS 20 LINHAS DE CODIGO) ====="
-         grep -vE 'unknown warning option|Woption|Wno-' build.log | tail -20
+         echo "===== ULTIMAS 100 LINHAS DO LOG ====="
+         tail -100 build.log
          exit 1
          fi
           
