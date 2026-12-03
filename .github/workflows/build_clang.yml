@@ -46,20 +46,10 @@ jobs:
           echo "CONFIG_PSTORE=y" >> arch/arm/configs/crdroid_a02_defconfig
           echo "CONFIG_PSTORE_RAM=y" >> arch/arm/configs/crdroid_a02_defconfig
           H=drivers/misc/mediatek/base/power/cpufreq_v2/src/mach/mt6739/mtk_cpufreq_opp_table.h
-          F=(1500000 1443000 1300000 1196000 1105000 1040000)
-          for s in FY SB FY2; do for i in 0 1 2 3 4 5; do sed -i -E "s/(CPU_DVFS_FREQ${i}_LL_${s}[[:space:]]+)[0-9]+/\1 ${F[$i]}/" $H; done; done
-          grep -n "FREQ[0-6]_LL_FY " $H
           G=drivers/misc/mediatek/base/power/mt6739/mtk_gpufreq.c
-          sed -i -E 's/(GPU_DVFS_FREQ0_6739TW[[:space:]]+)\(570000\)/\1(650000)/; s/(GPU_DVFS_FREQ1_6739TW[[:space:]]+)\(650000\)/\1(570000)/; s/(GPU_DVFS_VOLT0_6739TW[[:space:]]+)\(115000\)/\1(117500)/; s/(GPU_DVFS_VOLT1_6739TW[[:space:]]+)\(117500\)/\1(115000)/' $G
-          grep -n "GPU_DVFS_FREQ[0-3]_6739TW\|GPU_DVFS_VOLT[0-3]_6739TW" $G
-          sed -i 's/obj-.*lastbus.*/# &/' drivers/misc/mediatek/debug_latch/Makefile
-          # Remove o arquivo que causa o erro de array negativo
-          rm -f drivers/misc/mediatek/lcm/mt65xx_lcm_list.c
-
-          # Desativa os drivers problemáticos no defconfig
-          echo "# CONFIG_USB_CONFIGFS_MASS_STORAGE is not set" >> arch/arm/configs/crdroid_a02_defconfig
-          echo "# CONFIG_MTK_FB is not set" >> arch/arm/configs/crdroid_a02_defconfig
-          echo "# CONFIG_MTK_GPU_SUPPORT is not set" >> arch/arm/configs/crdroid_a02_defconfig
+           sed -i -E 's/(GPU_DVFS_FREQ0_6739TW[[:space:]]+)\(570000\)/\1(650000)/; s/(GPU_DVFS_FREQ1_6739TW[[:space:]]+)\(650000\)/\1(570000)/; s/(GPU_DVFS_VOLT0_6739TW[[:space:]]+)\(115000\)/\1(117500)/; s/(GPU_DVFS_VOLT1_6739TW[[:space:]]+)\(117500\)/\1(115000)/' $G
+           grep -n "GPU_DVFS_FREQ[0-3]_6739TW\|GPU_DVFS_VOLT[0-3]_6739TW" $G
+           sed -i 's/obj-.*lastbus.*/# &/' drivers/misc/mediatek/debug_latch/Makefile
           
       - name: Start Building Kernel
         run: |
