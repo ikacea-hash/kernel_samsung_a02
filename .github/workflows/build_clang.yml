@@ -49,7 +49,7 @@ jobs:
           for s in FY SB FY2; do for i in 0 1 2 3 4 5; do sed -i -E "s/(CPU_DVFS_FREQ${i}_LL_${s}[[:space:]]+)[0-9]+/\1 ${F[$i]}/" $H; done; done
           grep -n "FREQ[0-5]_LL_FY " $H
           G=drivers/misc/mediatek/base/power/mt6739/mtk_gpufreq.c
-          sed -i -E 's/(GPU_DVFS_FREQ0_6739TW[[:space:]]+)\(570000\)/\1(650000)/; s/(GPU_DVFS_FREQ1_6739TW[[:space:]]+)\(650000\)/\1(570000)/; s/(GPU_DVFS_VOLT0_6739TW[[:space:]]+)\(115000\)/\1(117500)/; s/(GPU_DVFS_VOLT1_6739TW[[:space:]]+)\(117500\)/\1(115000)/' $
+          sed -i -E 's/(GPU_DVFS_FREQ0_6739TW[[:space:]]+)\(570000\)/\1(650000)/; s/(GPU_DVFS_VOLT0_6739TW[[:space:]]+)\(115000\)/\1(117500)/; s/(GPU_DVFS_VOLT1_6739TW[[:space:]]+)\(115000\)/\1(115000)/' $G
           grep -n "GPU_DVFS_FREQ[0-3]_6739TW\|GPU_DVFS_VOLT[0-3]_6739TW" $G
       - name: Start Building Kernel
         run: |
