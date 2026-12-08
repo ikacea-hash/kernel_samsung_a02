@@ -27,8 +27,13 @@ jobs:
       - name: Download Toolchain (Clang 11 + GCC)
         run: |
           mkdir -p ${GITHUB_WORKSPACE}/clang-new
-          curl -fL https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android11-release/clang-r383902.tar.gz -o clang.tar.gz
-          tar -xzf clang.tar.gz -C ${GITHUB_WORKSPACE}/clang-new
+          for i in 1 2 3 4 5; do
+          curl -fL https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android11-release/clang-r383902.tar.gz -o clang.tar.gz && tar -xzf clang.tar.gz -C ${GITHUB_WORKSPACE}/clang-new && break
+          echo "tentativa $i falhou, tentando de novo"
+          rm -rf ${GITHUB_WORKSPACE}/clang-new/* clang.tar.gz
+          sleep 10
+          done
+          test -x ${GITHUB_WORKSPACE}/clang-new/bin/clang
           git clone --depth 1 https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9 ${GITHUB_WORKSPACE}/toolchain/gcc-arm
       - name: Patch Makefile for Clang
         run: |
