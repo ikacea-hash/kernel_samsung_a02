@@ -27,11 +27,9 @@ jobs:
       - name: Download Toolchain (Clang 11 + GCC)
         run: |
           mkdir -p ${GITHUB_WORKSPACE}/clang-new
-          # Baixa o Clang 11 via git clone (não é bloqueado)
-          git clone --depth 1 https://github.com/LineageOS/android_prebuilts_clang_kernel_linux-x86_clang-r383902.git ${GITHUB_WORKSPACE}/clang-new
-          # Baixa o GCC
-          git clone --depth 1 https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9 ${GITHUB_WORKSPACE}/gcc-arm
-
+          curl -fL https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android11-release/clang-r383902.tar.gz -o clang.tar.gz
+          tar -xzf clang.tar.gz -C ${GITHUB_WORKSPACE}/clang-new
+          git clone --depth 1 https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9 ${GITHUB_WORKSPACE}/toolchain/gcc-arm
       - name: Patch Makefile for Clang
         run: |
           # Cria o Makefile que falta na pasta do MediaTek (O ERRO REAL DO SEU LOG)
