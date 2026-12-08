@@ -32,22 +32,17 @@ jobs:
           git clone --depth 1 https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9 ${GITHUB_WORKSPACE}/toolchain/gcc-arm
       - name: Patch Makefile for Clang
         run: |
-          sed -i '2s/^/# /' drivers/misc/mediatek/debug_latch/lastbus/Makefile
-          cat drivers/misc/mediatek/debug_latch/lastbus/Makefile
           sed -i 's/-mapcs//g; s/-mno-sched-prolog//g' arch/arm/Makefile
           sed -i '2715s/return -EFAULT;/return;/' drivers/char/rpmb/rpmb-mtk.c
           sed -i '1519s/unsigned long uptime_s;/u64 uptime_s;/; 1521s/unsigned long flight_tmp;/u64 flight_tmp;/' block/genhd.c
           find . \( -name 'Makefile*' -o -name 'Kbuild*' \) -type f | xargs sed -i -E 's/-Werror=[a-z0-9-]+//g; s/-Werror//g'
           sed -i 's/^\([[:space:]]*\)-implicit-function-declaration/\1-Wno-implicit-function-declaration/' Makefile
-          echo "CONFIG_PSTORE=y" >> arch/arm/configs/crdroid_a02_defconfig
-          echo "CONFIG_PSTORE_RAM=y" >> arch/arm/configs/crdroid_a02_defconfig
-          H=drivers/misc/mediatek/base/power/cpufreq_v2/src/mach/mt6739/mtk_cpufreq_opp_table.h
-          F=(1807000 1703000 1599000 1500000 1452000 1428000)
-          for s in FY SB FY2; do for i in 0 1 2 3 4 5; do sed -i -E "s/(CPU_DVFS_FREQ${i}_LL_${s}[[:space:]]+)[0-9]+/\1 ${F[$i]}/" $H; done; done
-          grep -n "FREQ[0-5]_LL_FY " $H
-          G=drivers/misc/mediatek/base/power/mt6739/mtk_gpufreq.c
-          sed -i -E 's/(GPU_DVFS_FREQ0_6739TW[[:space:]]+)\([0-9]+\)/\1(650000)/; s/(GPU_DVFS_FREQ1_6739TW[[:space:]]+)\([0-9]+\)/\1(570000)/; s/(GPU_DVFS_VOLT0_6739TW[[:space:]]+)\([0-9]+\)/\1(117500)/; s/(GPU_DVFS_VOLT1_6739TW[[:space:]]+)\([0-9]+\)/\1(115000)/' $G
-          grep -n "GPU_DVFS_FREQ[0-3]_6739TW\|GPU_DVFS_VOLT[0-3]_6739TW" $G
+          echo "CONFIG_PSTORE=y" >> arch/arm/configs/a02_defconfig
+          echo "CONFIG_PSTORE_RAM=y" >> arch/arm/configs/a02_defconfig
+          git fetch --depth 1 https://github.com/a02-trial/kernel_samsung_a02.git coba_build
+          git checkout FETCH_HEAD -- drivers/misc/mediatek/base/power/cpufreq_v2/src/mach/mt6739/mtk_cpufreq_opp_table.h drivers/misc/mediatek/base/power/mt6739/mtk_gpufreq.c
+          grep -n "FREQ[0-5]_LL_FY " drivers/misc/mediatek/base/power/cpufreq_v2/src/mach/mt6739/mtk_cpufreq_opp_table.h
+          grep -n "GPU_DVFS_FREQ[0-3]_6739TW" drivers/misc/mediatek/base/power/mt6739/mtk_gpufreq.c
       - name: Start Building Kernel
         run: |
           CLANG_PATH="${GITHUB_WORKSPACE}/clang-new/bin"
@@ -60,7 +55,7 @@ jobs:
           CCX="clang --target=arm-linux-gnueabi --gcc-toolchain=${GITHUB_WORKSPACE}/gcc-arm -Wno-error -Wno-incompatible-pointer-types -Wno-typedef-redefinition -Wno-return-type -Wno-implicit-function-declaration -Wno-int-conversion -Wno-format -Wno-shift-count-overflow -Wno-unused-command-line-argument"
           set -o pipefail
 
-          make ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- crdroid_a02_defconfig
+          make ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- a02_defconfig
 
           make -j$(nproc --all) ARCH=arm O=out CC="$CCX" CROSS_COMPILE=arm-linux-gnueabi- KCFLAGS="-Wno-error" zImage-dtb 2>&1 | tee build.log || { echo "===== ERROS REAIS ====="; grep -nE "error:|No rule|No such file|undefined reference|\*\*\* \[" build.log | grep -v "Wno-error" | head -15; echo "===== ULTIMAS 200 LINHAS ====="; tail -200 build.log; echo "FIM DA LINHA"; exit 1; }
       - name: Set Properties
