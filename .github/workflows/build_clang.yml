@@ -92,8 +92,8 @@ jobs:
       - name: Upload Release
         uses: ncipollo/release-action@v1.12.0
         with:
-          artifacts: "${GITHUB_WORKSPACE}/*.zip"
-          name: RooXie Kernel ${DEVICE_NAME} - ${{ steps.props.outputs.date }}
+          artifacts: "${{ github.workspace }}/*.zip"
+          name: RooXie Kernel ${{ github.event.inputs.DEVICE_NAME || 'SM-A022F' }} - ${{ steps.props.outputs.date }}
           tag: ${{ github.run_id }}-${{ steps.props.outputs.date }}
           token: ${{ secrets.GITHUB_TOKEN }}
           body: |
