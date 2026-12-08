@@ -41,8 +41,9 @@ jobs:
           echo "CONFIG_PSTORE_RAM=y" >> arch/arm/configs/a02_defconfig
           git fetch --depth 1 https://github.com/a02-trial/kernel_samsung_a02.git coba_build
           git checkout FETCH_HEAD -- drivers/misc/mediatek/base/power/cpufreq_v2/src/mach/mt6739/mtk_cpufreq_opp_table.h drivers/misc/mediatek/base/power/mt6739/mtk_gpufreq.c
-          grep -n "FREQ[0-5]_LL_FY " drivers/misc/mediatek/base/power/cpufreq_v2/src/mach/mt6739/mtk_cpufreq_opp_table.h
-          grep -n "GPU_DVFS_FREQ[0-3]_6739TW" drivers/misc/mediatek/base/power/mt6739/mtk_gpufreq.c
+          grep -nE "FREQ[0-5]_LL_FY[[:space:]]" drivers/misc/mediatek/base/power/cpufreq_v2/src/mach/mt6739/mtk_cpufreq_opp_table.h || true
+          grep -nE "GPU_DVFS_(FREQ|VOLT)[0-3]_6739TW[[:space:]]" drivers/misc/mediatek/base/power/mt6739/mtk_gpufreq.c || true
+          git status --short | head
       - name: Start Building Kernel
         run: |
           CLANG_PATH="${GITHUB_WORKSPACE}/clang-new/bin"
