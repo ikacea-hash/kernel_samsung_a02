@@ -32,8 +32,8 @@ jobs:
           git clone --depth 1 https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9 ${GITHUB_WORKSPACE}/toolchain/gcc-arm
       - name: Patch Makefile for Clang
         run: |
-          mkdir -p drivers/misc/mediatek/debug_latch/lastbus/mt6739
-          touch drivers/misc/mediatek/debug_latch/lastbus/mt6739/Makefile
+          sed -i '2s/^/# /' drivers/misc/mediatek/debug_latch/lastbus/Makefile
+          cat drivers/misc/mediatek/debug_latch/lastbus/Makefile
           sed -i 's/-mapcs//g; s/-mno-sched-prolog//g' arch/arm/Makefile
           sed -i '2715s/return -EFAULT;/return;/' drivers/char/rpmb/rpmb-mtk.c
           sed -i '1519s/unsigned long uptime_s;/u64 uptime_s;/; 1521s/unsigned long flight_tmp;/u64 flight_tmp;/' block/genhd.c
